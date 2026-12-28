@@ -74,4 +74,4 @@ Every push to `main` is tested and built. When the repository is public, it is a
 
 ---
 
-Not AI-generated visuals. This is a physics simulation of sand on a vibrating plate, driven by the music. Code written with AI.
+Not AI-generated visuals. This is a physics simulation of sand on a vibrating plate, driven by the music.
