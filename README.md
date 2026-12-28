@@ -1,8 +1,8 @@
-# Chladni Simulator
+# chladni plate simulator
 
 Play music and watch virtual sand form the patterns it would make on a vibrating metal plate.
 
-![The Chladni Simulator site: a sand figure on a blue plate, with sound, mode and color controls beside it](docs/page.png)
+![The chladni plate simulator site: a sand figure on a blue plate, with sound, mode and color controls beside it](docs/page.png)
 
 ## What is a Chladni figure?
 
@@ -12,7 +12,7 @@ This site simulates that plate in your browser.
 
 ## Try it
 
-Open **[Chladni Simulator](https://paigemca.github.io/chladni-simulator/)** in a current version of Chrome, Safari or Firefox, then choose a sound:
+Open **[chladni plate simulator](https://paigemca.github.io/chladni-simulator/)** in a current version of Chrome, Safari or Firefox, then choose a sound:
 
 - **Music file:** choose or drop in an MP3, M4A, WAV or FLAC.
 - **Microphone:** play music from any speaker nearby.

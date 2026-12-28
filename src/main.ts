@@ -11,7 +11,7 @@ import { MATERIALS, PlateResponse } from "./physics/response";
 import PlateWorker from "./physics/worker?worker";
 import { createRecorder, type Recorder } from "./recorder";
 import { Sand, type Rgb } from "./sand";
-import { DRIVES, IMAGE_SIZES, LIMITS, PRESETS, link, load, platePlacement, save } from "./settings";
+import { DRIVES, IMAGE_SIZES, LIMITS, PRESETS, embedded, link, load, platePlacement, save } from "./settings";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const input = (id: string) => $<HTMLInputElement>(id);
@@ -21,6 +21,8 @@ const settings = load();
 const audio = new AudioInput();
 const status = $("status");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+document.documentElement.classList.toggle("embedded", embedded);
 
 let plate: PlateResponse | undefined;
 let excitation: Excitation | undefined;
@@ -442,7 +444,7 @@ button("share").addEventListener("click", async () => {
 });
 button("full").addEventListener("click", () => void $("stage").requestFullscreen?.());
 // A shared link sets the starting point; after that, this visitor's own changes should stick.
-if (location.hash) {
+if (location.hash && !embedded) {
   save(settings);
   history.replaceState(null, "", location.pathname + location.search);
 }
@@ -462,6 +464,19 @@ new ResizeObserver(fitCanvas).observe(sand.canvas);
 const STEP_HZ = 120;
 /** How long a grain lasts on average while music plays before a fresh one replaces it. */
 const SPRINKLE_SECONDS = 10;
+
+/** An embedded plate has no sound to follow, so it drifts from one figure to the next. */
+const FIGURE_SECONDS = 9;
+let onScreen = true;
+if (embedded) {
+  new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; }).observe(sand.canvas);
+  let figure = 11;
+  setInterval(() => {
+    if (!plate || !onScreen || document.hidden || reducedMotion) return;
+    figure = figure >= 16 ? 6 : figure + 1;
+    previewHz = plate.resonances[Math.min(figure, plate.resonances.length - 1)];
+  }, FIGURE_SECONDS * 1000);
+}
 let last = performance.now(), sinceField = 0, owed = 0, heardAt = 0;
 
 function describe(): string {
@@ -493,6 +508,7 @@ function updateField(dt: number) {
 function frame(now: number) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
+  if (!onScreen) return void requestAnimationFrame(frame);
   const animate = !(reducedMotion && audio.source === "none");
   if (excitation && animate) {
     sinceField += dt;
@@ -505,7 +521,7 @@ function frame(now: number) {
     owed -= n;
     const playing = excitation.heard.length > 0 || settings.mode === "realistic";
     const music = audio.source === "file" || (audio.source === "mic" && (!gate || gate.state === "playing"));
-    sand.step(n, settings.sensitivity, music && playing ? 1 / (SPRINKLE_SECONDS * STEP_HZ) : 0);
+    sand.step(n, settings.sensitivity, (music && playing) || embedded ? 1 / (SPRINKLE_SECONDS * STEP_HZ) : 0);
   }
   paint(!!recorder);
   recorder?.draw(sand.canvas, settings.background);

@@ -53,6 +53,9 @@ export const DEFAULTS: Settings = {
 
 const KEY = "chladni";
 
+/** `?embed` shows only the plate, for other pages. It leaves the visitor's own settings alone. */
+export const embedded = typeof location !== "undefined" && new URLSearchParams(location.search).has("embed");
+
 /** Accepts only known keys with valid values: links and storage can hold anything. */
 export function clean(raw: Record<string, unknown>): Settings {
   const s = { ...DEFAULTS };
@@ -80,6 +83,7 @@ export function platePlacement(s: Settings) {
 
 export function load(): Settings {
   if (location.hash.length > 1) return clean(Object.fromEntries(new URLSearchParams(location.hash.slice(1))));
+  if (embedded) return { ...DEFAULTS };
   try {
     return clean(JSON.parse(localStorage.getItem(KEY) ?? "{}") ?? {});
   } catch {
@@ -88,6 +92,7 @@ export function load(): Settings {
 }
 
 export function save(s: Settings) {
+  if (embedded) return;
   try {
     localStorage.setItem(KEY, JSON.stringify(s));
   } catch { /* private browsing: settings just last for the visit */ }
