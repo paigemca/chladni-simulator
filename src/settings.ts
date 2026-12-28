@@ -30,6 +30,7 @@ export const PRESETS: { name: string; background: string; sand: string }[] = [
   { name: "Engraving", background: "#f7f8f6", sand: "#1c2430" },
   { name: "Copper green", background: "#1f5b50", sand: "#fbf3df" },
   { name: "Rosin", background: "#5a1e1c", sand: "#ffc58a" },
+  { name: "Mint and purple", background: "#e8f2e9", sand: "#8f4a8e" },
 ];
 
 export const IMAGE_SIZES: { name: string; width: number; height: number }[] = [
