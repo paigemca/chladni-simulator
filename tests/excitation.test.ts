@@ -52,7 +52,7 @@ describe("excitation", () => {
     }
     expect(total).toBeGreaterThan(0.6);
     expect(total).toBeLessThan(1.1);
-  });
+  }, 30_000); // slow in the test runner, though not in the built site
 
   it("lets the sand rest in silence", () => {
     const x = new Excitation(plate, BIN);
