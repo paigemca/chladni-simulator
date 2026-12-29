@@ -21,12 +21,13 @@ export class MusicGate {
   /** Silence that ends the recording. */
   static readonly END = 5;
 
-  update(rms: number, dt: number) {
+  /** `musical`: pitches are audible, which marks music too faint to tell by its level. */
+  update(rms: number, dt: number, musical = false) {
     if (this.state === "done") return;
     if (this.state === "waiting") {
       this.age += dt;
       if (this.age < MusicGate.SETTLE) return;
-      const loud = rms > MusicGate.LOUD || rms > Math.max(MusicGate.FAINTEST, 3 * this.floor);
+      const loud = musical || rms > MusicGate.LOUD || rms > Math.max(MusicGate.FAINTEST, 3 * this.floor);
       this.held = loud ? this.held + dt : 0;
       // The room's own noise: follows quieter sound at once and louder sound slowly.
       if (!loud) this.floor = rms < this.floor ? rms : this.floor + (rms - this.floor) * Math.min(1, dt / 2);
@@ -35,7 +36,7 @@ export class MusicGate {
     }
     this.typical += (rms - this.typical) * Math.min(1, dt / (rms > this.typical ? 0.5 : 10));
     const quiet = Math.max(0.004, 2 * this.floor, 0.04 * this.typical);
-    if (rms > (this.state === "quiet" ? 1.5 : 1) * quiet) {
+    if (musical || rms > (this.state === "quiet" ? 1.5 : 1) * quiet) {
       this.held = 0;
       this.state = "playing";
       return;

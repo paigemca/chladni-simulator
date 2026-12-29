@@ -34,6 +34,13 @@ describe("music gate", () => {
     expect(run(g, 0.001, 2)).toBe("quiet");
     expect(run(g, 0.05, 0.1)).toBe("playing");
   });
+  it("follows faint music by its pitches", () => {
+    const g = new MusicGate();
+    run(g, 0.001, 1);
+    for (let i = 0; i < 300; i++) g.update(0.0015, 0.03, true);
+    expect(g.state).toBe("playing");
+    expect(run(g, 0.001, 6)).toBe("done");
+  });
   it("can be started by hand", () => {
     const g = new MusicGate();
     g.begin(0.005);

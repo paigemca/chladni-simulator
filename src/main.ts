@@ -6,6 +6,7 @@ import "./style.css";
 import { AudioInput, type Source } from "./audio";
 import { Excitation } from "./excitation";
 import { MusicGate } from "./gate";
+import { MicLevel } from "./miclevel";
 import type { Modes } from "./physics/plate";
 import { MATERIALS, PlateResponse } from "./physics/response";
 import PlateWorker from "./physics/worker?worker";
@@ -29,6 +30,7 @@ let excitation: Excitation | undefined;
 let songName = "";
 let notice = "";
 let previewHz = 0;
+let micLevel = new MicLevel();
 
 // Color
 
@@ -363,11 +365,14 @@ function endRecording(keep = true) {
   fitCanvas();
   showSource();
 }
-const openMic = () => change(() => audio.useMic(() => {
-  if (recorder) endRecording(gate?.state !== "waiting");
-  audio.stop();
-  showSource();
-}), (e) => e instanceof DOMException && e.name === "NotAllowedError"
+const openMic = () => change(async () => {
+  micLevel = new MicLevel();
+  await audio.useMic(() => {
+    if (recorder) endRecording(gate?.state !== "waiting");
+    audio.stop();
+    showSource();
+  });
+}, (e) => e instanceof DOMException && e.name === "NotAllowedError"
   ? "Microphone access is blocked. Allow it in your browser's site settings, then try again."
   : "No microphone found. Connect one, then try again.");
 
@@ -410,9 +415,9 @@ audio.player.addEventListener("ended", () => { if (recorder && audio.source === 
 addEventListener("beforeunload", (e) => { if (recorder) e.preventDefault(); });
 
 /** Pauses, resumes or finishes the recording as the music comes and goes. */
-function followMusic(rms: number, dt: number) {
+function followMusic(rms: number, dt: number, musical: boolean) {
   if (!gate || !recorder) return;
-  gate.update(rms, dt);
+  gate.update(rms, dt, musical);
   if (gate.state === "playing") recorder.resume();
   else if (gate.state === "quiet") recorder.pause();
   else if (gate.state === "done") endRecording();
@@ -496,8 +501,9 @@ function updateField(dt: number) {
   else if (audio.source === "tone") x.tone(audio.toneHz, dt);
   else if (audio.source === "file" && audio.player.paused) x.still(dt);
   else {
-    const { power, rms } = audio.read();
-    followMusic(rms, dt);
+    const raw = audio.read();
+    const { power, rms } = audio.source === "mic" ? micLevel.update(raw.power, raw.rms, audio.binHz, dt) : raw;
+    followMusic(raw.rms, dt, micLevel.musical);
     // Room noise shouldn't stir the sand before or after the recorded music.
     if (gate && gate.state !== "playing") x.still(dt);
     else x.music(power, rms, settings.mode, dt);

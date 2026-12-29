@@ -65,6 +65,7 @@ Every push to `main` is tested and built. When the repository is public, it is a
 | `src/excitation.ts` | Turns sound into shaking, for both modes |
 | `src/sand.ts` | Moves and draws the sand on the GPU |
 | `src/recorder.ts`, `src/encoder.worker.ts` | Record video |
+| `src/miclevel.ts` | Recognizes music heard by the microphone and evens out its loudness |
 | `src/gate.ts` | Notices when microphone music starts and ends |
 | `src/audio.ts` | Handles files, the microphone and tones |
 
